@@ -484,30 +484,55 @@ const fichaHTML=f=>{const o=fxOf(f),ph=fPhotos(f),k=fkey(f),ed=editF===k,desc=o.
  <p class="meta"><span class="k">Gramajes y elaboración:</span> ${/Croquetas/.test(f.n)?'ver Croquetas':/Bikini/.test(f.n)?'ver Bases · Bikini':P}</p>
  ${algChips(f)}
  ${!ed&&!ro?`<button class="btn" data-fedit="${k}" style="margin-top:10px">Editar fotos y descripción</button>`:''}</div></details>`};
-/* Menú del día: estructura fija y platos editables por el equipo (se guardan en Google) */
-const MENU0={mes:'Enero 2027',precio:'14,90 € de lunes a jueves · 19,90 € viernes, sábado y domingo · Sin postre',
- bienvenida:['Pan sin gluten','Pan con gluten','Tomate','All i olí'],
- primeros:[['Ensalada',''],['Fritura','Bastones de calabacín fritos con mayonesa de chipotle'],['Crema','Crema de coliflor con ajo confitado']],
- segundos:[['Arroz','Arroz meloso de setas y rabo de toro'],['Carne','Chuleta de cerdo con puré de patata y salsa de pimienta verde'],['Pescado','Alubias blancas con calamarcitos, aceite, ajo y perejil'],['Pasta','Espaguetis sin gluten con gorgonzola, nueces y pera confitada']]};
-let editMenu=false;
-function menuCur(){let o={};try{o=(mode==='db'?shared.fx:localFx)['menu-dia']||{}}catch(e){}return Object.assign(JSON.parse(JSON.stringify(MENU0)),o.menu||{})}
+/* Menú del día: un menú por mes, con platos, compras y elaboraciones editables (se guardan en Google) */
+const MENUS0={"2027-01": {"mes": "Enero 2027", "precio": "14,90 € de lunes a jueves · 19,90 € viernes, sábado y domingo · Sin postre", "primeros": [["Ensalada", ""], ["Fritura", "Bastones de calabacín fritos con mayonesa de chipotle"], ["Crema", "Crema de coliflor con ajo confitado"]], "segundos": [["Arroz", "Arroz meloso de setas y rabo de toro"], ["Carne", "Chuleta de cerdo con puré de patata y salsa de pimienta verde"], ["Pescado", "Alubias blancas con calamarcitos, aceite, ajo y perejil"], ["Pasta", "Espaguetis sin gluten con gorgonzola, nueces y pera confitada"]], "compras": [], "elab": []}, "2027-02": {"mes": "Febrero 2027", "precio": "14,90 € de lunes a jueves · 19,90 € viernes, sábado y domingo · Sin postre", "primeros": [["Ensalada", "Espinaca baby con naranja, cebolla morada y vinagreta de cítricos"], ["Fritura", "Tiras de pollo crujiente con mayonesa de mostaza y miel"], ["Crema", "Crema de espárragos con crujiente de queso"]], "segundos": [["Arroz", "Arroz meloso de rape y alcachofa"], ["Carne", "Ternera salteada con bambú y setas"], ["Pescado", "Lubina a la plancha con romesco y garbanzos"], ["Pasta", "Pasta sin gluten con tomate cherry salteado, ajo, albahaca y burrata"]], "compras": [], "elab": []}, "2027-03": {"mes": "Marzo 2027 · Fallas", "precio": "14,90 € de lunes a jueves · 19,90 € viernes, sábado y domingo · Sin postre", "primeros": [["Ensalada", "Tomate con cebolleta, cebolla roja, encurtidos, piparra, olivas y vinagreta de balsámico"], ["Fritura", "Bravas con sobrasada y miel"], ["Tosta", "Tosta de escalivada con anchoa"]], "segundos": [["Arroz", "Arroz meloso de gambones y trufa"], ["Carne", "Contramuslo de pollo deshuesado con salsa huancaína y patatas crujientes"], ["Frío", "Ceviche de corvina"], ["Vegano", "Hamburguesa vegana con cheddar vegano, col encurtida y salsa de jalapeño asado"]], "compras": [], "elab": []}, "2027-04": {"mes": "Abril 2027", "precio": "14,90 € de lunes a jueves · 19,90 € viernes, sábado y domingo · Sin postre", "primeros": [["Ensalada", "Carpaccio de tomate con anchoas, queso parmesano y aceite de albahaca"], ["Fritura", "Bastones de berenjena frita con miel de flores y ricota"], ["Crema", "Crema fría de calabacín con aceite de piñones y picatostes"]], "segundos": [["Arroz", "Arroz meloso de costilla de cerdo y setas"], ["Carne", "Churrasco de ternera con patatas y chimichurri"], ["Pasta", "Spaghetti con gambones, ajo y guindilla"], ["Vegano", "Albóndigas veganas estofadas con patatas paja"]], "compras": [["Crema de calabacín", [["c0-0", "Piñones"], ["c0-1", "AOVE"], ["c0-2", "Pan sin gluten (picatostes)"], ["c0-3", "Nata"], ["c0-4", "Calabacín"]]], ["Carpaccio de tomate", [["c1-0", "Anchoas"], ["c1-1", "Aceite de albahaca"], ["c1-2", "Cuña de parmesano"], ["c1-3", "Tomate"], ["c1-4", "Cebollino"]]], ["Bastones de berenjena", [["c2-0", "Miel de flores"], ["c2-1", "Harina sin gluten"], ["c2-2", "Queso feta desmigado"], ["c2-3", "Flores"], ["c2-4", "Berenjena en bastón"], ["c2-5", "Cebollino"]]], ["Arroz de costilla y setas", [["c3-0", "Sofrito (tomate, cebolla, ajo y carne de ñora)"], ["c3-1", "Huesos de jamón"], ["c3-2", "Carcasas de pollo"], ["c3-3", "Caldo de pollo"], ["c3-4", "Costilla de cerdo"], ["c3-5", "Mix de setas congeladas"], ["c3-6", "Verduras para caldo"], ["c3-7", "Arroz"]]], ["Churrasco con chimichurri", [["c4-0", "Churrasco"], ["c4-1", "Aceite de girasol"], ["c4-2", "Sal"], ["c4-3", "Tomate deshidratado"], ["c4-4", "Patatas bastón"], ["c4-5", "Cherry"], ["c4-6", "Perejil"], ["c4-7", "Albahaca"], ["c4-8", "Tomillo"], ["c4-9", "Cebolla roja"], ["c4-10", "Vinagre de manzana"], ["c4-11", "AOVE"], ["c4-12", "Pimientos de la Vera"], ["c4-13", "Ajo"]]], ["Spaghetti con gambones", [["c5-0", "Guindilla"], ["c5-1", "Gambones"], ["c5-2", "Spaghetti"], ["c5-3", "AOVE"], ["c5-4", "Ajo laminado"]]], ["Albóndigas veganas", [["c6-0", "Tomate"], ["c6-1", "Patata paja"], ["c6-2", "Albóndigas veganas"], ["c6-3", "Puerro"], ["c6-4", "Apio"], ["c6-5", "Cebolla blanca"]]]], "elab": [["Crema de calabacín", [["e0-0", "Aceite de piñones"], ["e0-1", "Picatostes sin gluten"], ["e0-2", "Crema de calabacín"]]], ["Carpaccio de tomate", [["e1-0", "Tomate laminado"], ["e1-1", "Lascas de parmesano"], ["e1-2", "Aceite de albahaca"], ["e1-3", "Anchoas"]]], ["Bastones de berenjena", [["e2-0", "Bastones de berenjena"], ["e2-1", "Miel de flores"], ["e2-2", "Queso feta desmigado"]]], ["Arroz de costilla y setas", [["e3-0", "Setas congeladas"], ["e3-1", "Arroz"], ["e3-2", "Caldo de pollo y huesos de jamón"], ["e3-3", "Costilla de cerdo marcada"], ["e3-4", "Sofrito"]]], ["Spaghetti con gambones", [["e4-0", "Gambones pelados con cabeza"], ["e4-1", "Spaghetti precocido 5 min, en raciones de 200 g cocido"], ["e4-2", "Aceite de ajo y guindilla"]]], ["Albóndigas veganas", [["e5-0", "Albóndigas"], ["e5-1", "Patata paja"], ["e5-2", "Estofado de verduras"]]]]}};
+const MCHK0={"2027-04": {"c0-1": 1, "c0-2": 1, "c0-3": 1, "c0-4": 1, "c1-0": 1, "c1-1": 1, "c1-2": 1, "c1-3": 1, "c1-4": 1, "c2-1": 1, "c2-2": 1, "c2-3": 1, "c2-4": 1, "c2-5": 1, "c3-0": 1, "c3-1": 1, "c3-2": 1, "c3-3": 1, "c3-4": 1, "c3-5": 1, "c3-6": 1, "c3-7": 1, "c4-0": 1, "c4-1": 1, "c4-2": 1, "c4-3": 1, "c4-4": 1, "c4-5": 1, "c4-6": 1, "c4-7": 1, "c4-8": 1, "c4-9": 1, "c4-10": 1, "c4-11": 1, "c4-12": 1, "c4-13": 1, "c5-1": 1, "c5-2": 1, "c5-3": 1, "c5-4": 1, "c6-0": 1, "c6-1": 1, "c6-2": 1, "c6-3": 1, "c6-4": 1, "c6-5": 1, "e0-2": 1, "e3-0": 1, "e3-1": 1, "e3-2": 1, "e3-3": 1, "e3-4": 1, "e4-2": 1, "e5-2": 1}};
+const MSTOCK=[['st-menu-pan-con-gluten','Pan con gluten'],['st-menu-pan-sin-gluten','Pan sin gluten']];
+const BIENV=['Pan sin gluten','Pan con gluten','Tomate','All i olí'];
+let editMenu=false,editDish=null,mKey=null,mTab='platos';
+const fxDoc=k=>{try{return (mode==='db'?shared.fx:localFx)[k]||{}}catch(e){return {}}};
+function allMenus(){const o=fxDoc('menu-dia').menus||{},m=JSON.parse(JSON.stringify(MENUS0));Object.keys(o).forEach(k=>m[k]=o[k]);return m}
+function menuKeys(){return Object.keys(allMenus()).sort()}
+function curKey(){const ks=menuKeys();if(mKey&&ks.includes(mKey))return mKey;const now=new Date(),k=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');return ks.includes(k)?k:(ks.find(x=>x>k)||ks[ks.length-1])}
+function menuCur(){return JSON.parse(JSON.stringify(allMenus()[curKey()]))}
+function menuSave(M){const doc=fxDoc('menu-dia'),menus=Object.assign({},doc.menus||{});menus[curKey()]=M;fxSave('menu-dia',{menus,chk:doc.chk||{},by:ME||'',at:Date.now()})}
+function chkOf(k){const c=(fxDoc('menu-dia').chk||{})[k];return c||MCHK0[k]||{}}
+function chkSave(k,c){const doc=fxDoc('menu-dia'),chk=Object.assign({},doc.chk||{});chk[k]=c;fxSave('menu-dia',{menus:doc.menus||{},chk,by:ME||'',at:Date.now()})}
+const MFIELD='min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:16px Inter,sans-serif';
 function menuHTML(){
-  const M=menuCur(),row=(t,v)=>`<li><b>${esc(t)}</b>${v?' · '+esc(v):' · '+P}</li>`;
-  if(editMenu){
-    const inp=(n,v,ph)=>`<input data-mf="${n}" value="${esc(v)}" placeholder="${esc(ph||'')}" style="width:100%;box-sizing:border-box;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:16px Inter,sans-serif;margin:4px 0 10px">`;
-    return `<p class="sec">Menú del día</p><div class="card"><div class="bd"><div class="fedit">
-    <label class="meta">Mes${inp('mes',M.mes)}</label><label class="meta">Precio${inp('precio',M.precio)}</label>
-    <h3 style="font-size:18px;margin:6px 0 4px">Primeros</h3>${M.primeros.map((x,i)=>`<label class="meta">${esc(x[0])}${inp('p'+i,x[1],'Plato de '+x[0].toLowerCase())}</label>`).join('')}
-    <h3 style="font-size:18px;margin:6px 0 4px">Segundos</h3>${M.segundos.map((x,i)=>`<label class="meta">${esc(x[0])}${inp('s'+i,x[1],'Plato de '+x[0].toLowerCase())}</label>`).join('')}
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn danger" data-msave>Guardar menú</button><button class="btn" data-mcancel>Cerrar</button></div></div></div></div>`;
+  const k=curKey(),M=menuCur(),dis=ro?'disabled':'',ks=menuKeys();
+  const tabs=`<div class="chips" style="margin:0 0 10px;flex-wrap:wrap">${ks.map(x=>`<button class="btn" data-mkey="${x}" aria-pressed="${x===k}" style="min-height:40px;padding:0 14px;${x===k?'background:var(--ink);color:var(--bg)':''}">${esc(allMenus()[x].mes.split(' ')[0])}</button>`).join('')}${ro?'':'<button class="btn" data-mnew style="min-height:40px;padding:0 14px">+ Mes</button>'}</div>`;
+  const sub=`<div class="chips" style="margin:0 0 12px">${[['platos','Platos'],['compras','Compras'],['elab','Elaboraciones']].map(([v,l])=>`<button class="btn" data-mtab="${v}" style="min-height:40px;padding:0 14px;${v===mTab?'background:var(--acc);color:#fff;border-color:var(--acc)':''}">${l}</button>`).join('')}</div>`;
+  const dish=(grp,i,x)=>{const id=grp+i;
+    if(editDish===id)return `<li><input data-mdl="${id}" value="${esc(x[0])}" aria-label="Tipo de plato" style="width:9em;${MFIELD};margin:0 0 6px"><div style="display:flex;gap:6px;margin:0 0 4px"><input data-md="${id}" value="${esc(x[1])}" placeholder="Nombre del plato" style="flex:1;${MFIELD}"><button class="btn danger" data-mdsave="${id}">Guardar</button></div><button class="btn" data-mdcancel style="min-height:36px">Cancelar</button></li>`;
+    return `<li style="display:flex;gap:8px;align-items:flex-start"><span style="flex:1"><b>${esc(x[0])}</b> · ${x[1]?esc(x[1]):P}</span>${ro?'':`<button class="btn" data-mdedit="${id}" aria-label="Cambiar ${esc(x[0])}" style="min-height:36px;padding:0 12px;flex:none">✎</button>`}</li>`};
+  let body='';
+  if(mTab==='platos'){
+    const head=editMenu?`<div class="fedit"><label class="meta">Nombre del mes<input data-mf="mes" value="${esc(M.mes)}" style="width:100%;box-sizing:border-box;margin:4px 0 10px;${MFIELD}"></label><label class="meta">Precio<input data-mf="precio" value="${esc(M.precio)}" style="width:100%;box-sizing:border-box;margin:4px 0 10px;${MFIELD}"></label><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn danger" data-msave>Guardar</button><button class="btn" data-mcancel>Cerrar</button></div></div>`
+      :`<p class="meta" style="margin:0 0 10px">${esc(M.precio)}${ro?'':' · <button class="btn" data-medit style="min-height:32px;padding:0 10px;font-size:13px">Cambiar mes o precio</button>'}</p>`;
+    body=`${head}<h3 style="font-size:20px;margin:4px 0 6px">Bienvenida</h3><ul class="ing">${BIENV.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+    <h3 style="font-size:20px;margin:14px 0 6px">Primeros · 3 entrantes</h3><ol class="steps">${M.primeros.map((x,i)=>dish('p',i,x)).join('')}</ol>
+    <h3 style="font-size:20px;margin:14px 0 6px">Segundos · 4 platos</h3><ol class="steps">${M.segundos.map((x,i)=>dish('s',i,x)).join('')}</ol>`;
+  }else{
+    const arr=M[mTab]||[],c=chkOf(k),tot=arr.reduce((n,g)=>n+g[1].length,0),ok=arr.reduce((n,g)=>n+g[1].filter(x=>c[x[0]]).length,0);
+    body=`<p class="meta" style="margin:0 0 8px"><b>${ok}</b> de ${tot} ${mTab==='compras'?'comprados':'hechas'}${mTab==='compras'?' · los que faltan van arriba':''}</p>`+
+      (arr.length?arr.map((g,gi)=>{const items=[...g[1]].sort((a,b)=>mTab==='compras'?(!!c[a[0]])-(!!c[b[0]]):0);return `<h3 style="font-size:18px;margin:14px 0 4px">${esc(g[0])}</h3><ul class="chk">${items.map(x=>`<li><div class="krow"><label><input type="checkbox" data-mchk="${x[0]}" ${c[x[0]]?'checked':''} ${dis}><span>${esc(x[1])}</span></label>${ro?'':`<button class="del" data-mdel="${gi}|${x[0]}" aria-label="Quitar ${esc(x[1])}">×</button>`}</div></li>`).join('')}</ul>
+      ${ro?'':`<form class="kadd" data-madd="${gi}"><input type="text" placeholder="Añadir a ${esc(g[0])}" aria-label="Añadir a ${esc(g[0])}"><button class="btn">Añadir</button></form>`}`}).join(''):'<p class="meta">Todavía no hay nada apuntado.</p>')+
+      (ro?'':`<form class="kadd" data-mgrp style="margin-top:16px"><input type="text" placeholder="Nuevo grupo (p. ej. un plato)" aria-label="Nuevo grupo"><button class="btn">Crear grupo</button></form>`);
   }
-  return `<p class="sec">Menú del día</p><div class="card"><div class="hd"><h3>${esc(M.mes)}</h3></div><div class="bd">
-  <p class="meta" style="margin:0 0 10px">${esc(M.precio)}</p>
-  <h3 style="font-size:20px;margin:4px 0 6px">Bienvenida</h3><ul class="ing">${M.bienvenida.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
-  <h3 style="font-size:20px;margin:14px 0 6px">Primeros</h3><ol class="steps">${M.primeros.map(x=>row(x[0],x[1])).join('')}</ol>
-  <h3 style="font-size:20px;margin:14px 0 6px">Segundos</h3><ol class="steps">${M.segundos.map(x=>row(x[0],x[1])).join('')}</ol>
-  ${ro?'':'<button class="btn" data-medit style="margin-top:10px">Cambiar platos del menú</button>'}</div></div>`;
+  const stock=MSTOCK.map(([id,n])=>`<div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)"><span style="flex:1;font-weight:600">${n}</span>
+    <button class="btn" data-mstep="${id}" data-d="-1" aria-label="Uno menos de ${n}" ${dis} style="min-width:44px;padding:0">−</button>
+    <input data-mst="${id}" inputmode="numeric" aria-label="${n}" value="${esc(stockOf(id))}" ${dis} style="width:64px;text-align:center;${MFIELD}">
+    <button class="btn" data-mstep="${id}" data-d="1" aria-label="Uno más de ${n}" ${dis} style="min-width:44px;padding:0">+</button></div><p class="meta" data-mwho="${id}" style="margin:-4px 0 4px;text-align:right"></p>`).join('');
+  return `<p class="sec">Menú del día</p>${tabs}<div class="card"><div class="hd"><h3>${esc(M.mes)}</h3></div><div class="bd">${sub}${body}</div></div>
+  <div class="card"><div class="hd"><h3>Stock de pan</h3></div><div class="bd">${stock}</div></div>`;
 }
+function applyMenuStock(){
+  document.querySelectorAll('#bcont input[data-mst]').forEach(i=>{if(document.activeElement!==i)i.value=stockOf(i.dataset.mst);i.disabled=ro});
+  document.querySelectorAll('#bcont [data-mwho]').forEach(w=>{const x=mode==='db'?shared.st[w.dataset.mwho]:null;w.textContent=x&&x.at?'Actualizado '+(x.by?'por '+x.by+' ':'')+new Date(x.at).toLocaleString('es-ES',{weekday:'short',hour:'2-digit',minute:'2-digit'}):''});
+}
+function setMenuStock(id,v){if(mode==='db')put('st',id,{v:String(v),by:ME||'',at:Date.now()});else{localInv[id]=String(v);try{localStorage.setItem('mx-inv',JSON.stringify(localInv))}catch(e){}applyMenuStock()}}
+const MES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
 function renderB(){
   const q=$('#q').value.trim().toLowerCase(),m=t=>!q||t.toLowerCase().includes(q);
   let h='';
@@ -530,7 +555,7 @@ function renderB(){
   if((bc==='Todo'||bc==='Neveras')&&!q)h+=`<p class="sec">Neveras y partidas</p><div class="card"><div class="bd"><a href="img/mapa-neveras.jpg" target="_blank" rel="noopener" style="display:block;overflow-x:auto;margin:0 0 12px"><img src="img/mapa-neveras.jpg" alt="Mapa de neveras: nevera central, nevera de Mahou y partida de caliente y frituras" style="width:100%;min-width:560px;display:block;border:1px solid var(--line);border-radius:6px"></a><p class="meta" style="margin:0 0 10px">Desliza para ver el mapa entero.</p><table class="stack"><thead><tr><th>Dónde</th><th>Qué va</th></tr></thead><tbody>${NEVERAS.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td></tr>`).join('')}</tbody></table></div></div>`;
   const keepOpen=new Set([...document.querySelectorAll('#bcont details[open] summary h3')].map(x=>x.textContent)),sy=scrollY;
   $('#bcont').innerHTML=h||'<p class="meta">Nada coincide con esa búsqueda.</p>';
-  document.querySelectorAll('#bcont details').forEach(d=>{const t=d.querySelector('summary h3');if(t&&keepOpen.has(t.textContent))d.open=true});if(keepOpen.size)scrollTo(0,sy);
+  document.querySelectorAll('#bcont details').forEach(d=>{const t=d.querySelector('summary h3');if(t&&keepOpen.has(t.textContent))d.open=true});if(keepOpen.size)scrollTo(0,sy);applyMenuStock();
 }
 $('#q').addEventListener('input',renderB);
 let localFx={};try{localFx=JSON.parse(localStorage.getItem('mx-fx')||'{}')}catch(e){}
@@ -539,14 +564,27 @@ const fxCur=k=>{const o=(mode==='db'?shared.fx:localFx)[k]||{};return {d:o.d??nu
 let ASSETS=null;
 function shrink(file,max=1100,q=.78){return new Promise((ok,ko)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const r=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?ok({b,c}):ko(),'image/jpeg',q)};im.onerror=ko;im.src=u})}
 $('#bcont').addEventListener('input',e=>{if(e.target.matches&&e.target.matches('[data-fdesc]'))fDraft=e.target.value});
+$('#bcont').addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.mchk){const k=curKey(),c=Object.assign({},chkOf(k));if(t.checked)c[t.dataset.mchk]=1;else delete c[t.dataset.mchk];chkSave(k,c);return}if(t.dataset&&t.dataset.mst){const v=t.value.trim().replace(/[^\d]/g,'');t.value=v;setMenuStock(t.dataset.mst,v)}});
+$('#bcont').addEventListener('submit',e=>{const f=e.target;if(!f.matches('[data-madd],[data-mgrp]'))return;e.preventDefault();if(ro)return;const v=f.querySelector('input').value.trim();if(!v)return;const M=menuCur();M[mTab]=M[mTab]||[];
+  if(f.dataset.mgrp!=null)M[mTab].push([v,[]]);else M[mTab][+f.dataset.madd][1].push([mTab[0]+'x'+Date.now().toString(36),v]);menuSave(M)});
+$('#bcont').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.md){e.preventDefault();const b=$('#bcont [data-mdsave]');b&&b.click()}});
 $('#bcont').addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.fk){d.open?openF.add(d.dataset.fk):openF.delete(d.dataset.fk)}},true);
 $('#bcont').addEventListener('click',e=>{
   const ed=e.target.closest('[data-fedit]');if(ed){fDraft=null;editF=ed.dataset.fedit;openF.add(editF);renderB();return}
   if(e.target.closest('[data-fcancel]')){editF=null;fDraft=null;renderB();return}
+  const mk=e.target.closest('[data-mkey]');if(mk){mKey=mk.dataset.mkey;editMenu=false;editDish=null;renderB();return}
+  const mt=e.target.closest('[data-mtab]');if(mt){mTab=mt.dataset.mtab;renderB();return}
+  if(e.target.closest('[data-mnew]')){const ks=menuKeys(),last=ks[ks.length-1].split('-').map(Number);let y=last[0],m=last[1]+1;if(m>12){m=1;y++}const key=y+'-'+String(m).padStart(2,'0');
+    const M={mes:MES[m-1]+' '+y,precio:menuCur().precio,primeros:[['Ensalada',''],['Fritura',''],['Crema','']],segundos:[['Arroz',''],['Carne',''],['Pescado',''],['Pasta','']],compras:[],elab:[]};
+    mKey=key;mTab='platos';menuSave(M);return}
   if(e.target.closest('[data-medit]')){editMenu=true;renderB();return}
   if(e.target.closest('[data-mcancel]')){editMenu=false;renderB();return}
-  if(e.target.closest('[data-msave]')){const M=menuCur(),v=n=>($('#bcont [data-mf="'+n+'"]')||{}).value;M.mes=(v('mes')||'').trim()||M.mes;M.precio=(v('precio')||'').trim();
-    M.primeros.forEach((x,i)=>x[1]=(v('p'+i)||'').trim());M.segundos.forEach((x,i)=>x[1]=(v('s'+i)||'').trim());editMenu=false;fxSave('menu-dia',{menu:M,by:ME||'',at:Date.now()});return}
+  if(e.target.closest('[data-msave]')){const M=menuCur(),v=n=>($('#bcont [data-mf="'+n+'"]')||{}).value;M.mes=(v('mes')||'').trim()||M.mes;M.precio=(v('precio')||'').trim();editMenu=false;menuSave(M);return}
+  const mde=e.target.closest('[data-mdedit]');if(mde){editDish=mde.dataset.mdedit;renderB();const i=$('#bcont [data-md]');if(i){i.focus();i.select()}return}
+  if(e.target.closest('[data-mdcancel]')){editDish=null;renderB();return}
+  const mds=e.target.closest('[data-mdsave]');if(mds){const k=mds.dataset.mdsave,M=menuCur(),arr=k[0]==='p'?M.primeros:M.segundos,it=arr[+k.slice(1)];it[1]=$('#bcont [data-md]').value.trim();it[0]=($('#bcont [data-mdl]').value.trim()||it[0]);editDish=null;menuSave(M);return}
+  const mdl=e.target.closest('[data-mdel]');if(mdl){const [gi,id]=mdl.dataset.mdel.split('|'),M=menuCur(),g=M[mTab][+gi];const it=g[1].find(x=>x[0]===id);if(!it||!confirm('¿Quitar «'+it[1]+'» de la lista?'))return;g[1]=g[1].filter(x=>x[0]!==id);if(!g[1].length&&confirm('El grupo «'+g[0]+'» se ha quedado vacío. ¿Lo quito también?'))M[mTab].splice(+gi,1);menuSave(M);return}
+  const mst=e.target.closest('[data-mstep]');if(mst){const id=mst.dataset.mstep,n=Math.max(0,(parseInt(stockOf(id))||0)+(+mst.dataset.d));const i=$('#bcont input[data-mst="'+id+'"]');if(i)i.value=n;setMenuStock(id,n);return}
   const sv=e.target.closest('[data-fsave]');if(sv){const k=sv.dataset.fsave,t=$('#bcont [data-fdesc]').value.trim(),c=fxCur(k);editF=null;fDraft=null;fxSave(k,{...c,d:t,by:ME||'',at:Date.now()});return}
   const rs=e.target.closest('[data-freset]');if(rs){const k=rs.dataset.freset,c=fxCur(k);fxSave(k,{...c,d:null,by:ME||'',at:Date.now()});return}
   const dl=e.target.closest('[data-fdel]');if(dl&&editF){if(!confirm('¿Quitar esta foto de la ficha?'))return;const c=fxCur(editF),v=dl.dataset.fdel;
@@ -636,7 +674,7 @@ $('#kcont').addEventListener('submit',e=>{const f=e.target.closest('form.kadd');
   kxSet('a'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),{l:kc,g,t,by:ME||'',at:Date.now()})});
 let profReq=0;
 async function applyK(){
-  applyInv();if(cReady)renderC();
+  applyInv();applyMenuStock();if(cReady)renderC();
   $$('#kcont input[data-id]').forEach(i=>{i.checked=isDone(i.dataset.id);i.disabled=ro});
   $$('#pm-cocina input[data-st]').forEach(i=>{if(document.activeElement!==i)i.value=stockOf(i.dataset.st);i.disabled=ro;i.classList.toggle('low',i.value!==''&&+i.value<+i.dataset.min)});
   $('#reset').disabled=ro;
@@ -698,7 +736,7 @@ ASSETS={upload:async blob=>{const b64=await new Promise((ok,ko)=>{const fr=new F
   DB.collection('compra').onSnapshot(onSnap('compra'));
   let lastKx='',lastFx='';
   DB.collection('kx').onSnapshot(s=>{onSnap('kx')(s);const j=JSON.stringify(shared.kx);if(j!==lastKx){lastKx=j;renderK()}});
-  DB.collection('fx').onSnapshot(s=>{onSnap('fx')(s);const j=JSON.stringify(shared.fx);if(j===lastFx)return;lastFx=j;const ae=document.activeElement;if(!editMenu&&!(ae&&ae.matches&&ae.matches('[data-fdesc],[data-mf]')))renderB()});
+  DB.collection('fx').onSnapshot(s=>{onSnap('fx')(s);const j=JSON.stringify(shared.fx);if(j===lastFx)return;lastFx=j;const ae=document.activeElement;if(!editMenu&&!editDish&&!(ae&&ae.matches&&ae.matches('[data-fdesc],[data-mf],[data-md],[data-mst],[data-madd] input,[data-mgrp] input')))renderB()});
   poll();pollT=setInterval(()=>{if(!document.hidden)poll()},5000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()});
   setTimeout(()=>askName(),1500);
