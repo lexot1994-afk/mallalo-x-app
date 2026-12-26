@@ -902,8 +902,8 @@ function renderC(){
    <div class="row1"><label><input type="checkbox" data-c="${esc(x.id)}" ${x.done?'checked':''} ${dis} aria-label="Comprado"><span class="t">${esc(x.t)}</span></label><span class="q">${esc(x.q||'')}</span><button class="del" data-cd="${esc(x.id)}" aria-label="Eliminar ${esc(x.t)}" ${dis}>×</button></div>
    ${delSt.id===x.id?`<div class="confirm">${delSt.step===1?`<span>¿Eliminar «${esc(x.t)}» de la lista?</span><button class="btn" data-dk="1">Eliminar</button><button class="btn" data-dk="0">Cancelar</button>`:`<span><b>¿Seguro?</b> No se puede deshacer.</span><button class="btn danger" data-dk="2">Sí, eliminar</button><button class="btn" data-dk="0">Cancelar</button>`}</div>`:''}
    <div class="row2"><label>Stock actual<input inputmode="decimal" data-cf="hay" data-id="${esc(x.id)}" value="${esc(x.hay??'')}" ${dis}></label>
-   <span class="pedir"><button data-pd="si" data-id="${esc(x.id)}" aria-pressed="${n}" ${dis}>${n?'✓ Pedir':'Pedir'}</button></span></div></div>`}).join('')}</div>`:`<div class="empty"><p style="margin:0">${soloPedir?'No hay nada que pedir en '+esc(prov)+'.':'No hay nada apuntado para '+esc(prov)+'.'}</p></div>`);
-  $('#cnote').textContent='Apunta el stock actual y pulsa «Pedir» en lo que haya que comprar (otra vez para quitarlo). La casilla de la izquierda es para marcarlo como comprado. Con la × se elimina un producto (pide confirmar dos veces).';
+   <span class="pedir"><button data-pd="si" data-id="${esc(x.id)}" aria-pressed="${n}" ${dis}>${n?'✓ Pedido':'Pedir'}</button></span></div></div>`}).join('')}</div>`:`<div class="empty"><p style="margin:0">${soloPedir?'No hay nada que pedir en '+esc(prov)+'.':'No hay nada apuntado para '+esc(prov)+'.'}</p></div>`);
+  $('#cnote').textContent='Apunta el stock actual y pulsa «Pedir» en lo que haya que comprar: se queda en «Pedido» (otro toque lo quita). La casilla de la izquierda es para marcarlo como comprado. Con la × se elimina un producto (pide confirmar dos veces).';
   $('#cform').querySelectorAll('input,button').forEach(x=>x.disabled=ro);
 }
 async function setCQuiet(id,patch){
