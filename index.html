@@ -98,7 +98,7 @@ td.n{text-align:right;white-space:nowrap}
 #clist .it{display:block;padding:10px 12px}#clist .row1{display:flex;align-items:center;gap:10px}
 #clist .row2{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:6px 0 2px 36px;font-size:15px;color:var(--mute)}
 #clist .row2 label{display:flex;align-items:center;gap:6px;min-height:0;flex:none}#clist .row2 input{width:58px;font:17px Inter,sans-serif;min-height:40px;padding:0 8px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);text-align:right}
-#clist .pedir{display:flex;align-items:center;gap:6px}#clist .pedir button{font:600 15px Inter,sans-serif;min-height:40px;min-width:46px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+#clist .pedir{display:flex;align-items:center;gap:6px}#clist .pedir button{font:600 15px Inter,sans-serif;min-height:44px;min-width:104px;padding:0 16px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 #clist .pedir button[data-pd=si][aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}#clist .pedir button[data-pd=no][aria-pressed=true]{background:var(--ok);color:#fff;border-color:var(--ok)}
 #clist .it.need .t{color:var(--acc);font-weight:600}#clist .who{margin-left:36px;color:var(--acc)}
 #clist .confirm{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 4px 36px;padding:10px;border-radius:6px;background:light-dark(#fbeceb,#3a1c19);color:var(--acc)}#clist .confirm span{flex:1 1 100%}#clist .confirm .btn{min-height:40px}.btn.danger{background:var(--acc);color:#fff;border-color:var(--acc)}#clist .row1 .q{margin-left:auto}
@@ -849,7 +849,7 @@ $('#provs').innerHTML=PROVS.map(p=>`<button data-pv="${p}" aria-pressed="${p===p
 $('#provs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;prov=b.dataset.pv;$$('[data-pv]').forEach(x=>x.setAttribute('aria-pressed',x===b));renderC()});
 const items=()=>mode==='db'?Object.entries(shared.compra).map(([id,d])=>({id,...d})):localC;
 const num=v=>v!==undefined&&v!==null&&String(v).trim()!==''&&!isNaN(+String(v).replace(',','.'));
-const need=x=>x.pedir==='si'||(x.pedir!=='no'&&num(x.min)&&num(x.hay)&&+String(x.hay).replace(',','.')<+String(x.min).replace(',','.'));
+const need=x=>x.pedir==='si';
 let soloPedir=false,cPending=false,delSt={id:null,step:0};
 function renderC(){
   if(!$('#clist'))return;
@@ -861,13 +861,12 @@ function renderC(){
   let l=all.filter(x=>x.p===prov).sort((a,b)=>(a.done-b.done)||(a.at-b.at));
   if(soloPedir)l=l.filter(x=>need(x)&&!x.done);
   const dis=ro?'disabled':'';
-  $('#clist').innerHTML=`<div class="seg" style="margin:0 0 10px"><button data-sp="0" aria-pressed="${!soloPedir}">Todo</button><button data-sp="1" aria-pressed="${soloPedir}">Solo lo que hay que pedir</button></div>`+(l.length?`<div class="card">${l.map(x=>{const n=need(x),auto=x.pedir!=='si'&&x.pedir!=='no'&&n;return`<div class="it ${x.done?'done':''} ${n&&!x.done?'need':''}">
+  $('#clist').innerHTML=`<div class="seg" style="margin:0 0 10px"><button data-sp="0" aria-pressed="${!soloPedir}">Todo</button><button data-sp="1" aria-pressed="${soloPedir}">Solo lo que hay que pedir</button></div>`+(l.length?`<div class="card">${l.map(x=>{const n=need(x);return`<div class="it ${x.done?'done':''} ${n&&!x.done?'need':''}">
    <div class="row1"><label><input type="checkbox" data-c="${esc(x.id)}" ${x.done?'checked':''} ${dis} aria-label="Comprado"><span class="t">${esc(x.t)}</span></label><span class="q">${esc(x.q||'')}</span><button class="del" data-cd="${esc(x.id)}" aria-label="Eliminar ${esc(x.t)}" ${dis}>×</button></div>
    ${delSt.id===x.id?`<div class="confirm">${delSt.step===1?`<span>¿Eliminar «${esc(x.t)}» de la lista?</span><button class="btn" data-dk="1">Eliminar</button><button class="btn" data-dk="0">Cancelar</button>`:`<span><b>¿Seguro?</b> No se puede deshacer.</span><button class="btn danger" data-dk="2">Sí, eliminar</button><button class="btn" data-dk="0">Cancelar</button>`}</div>`:''}
-   <div class="row2"><label>Mín<input inputmode="decimal" data-cf="min" data-id="${esc(x.id)}" value="${esc(x.min??'')}" ${dis}></label><label>Hay<input inputmode="decimal" data-cf="hay" data-id="${esc(x.id)}" value="${esc(x.hay??'')}" ${dis}></label>
-   <span class="pedir" role="group" aria-label="Pedir">Pedir <button data-pd="si" data-id="${esc(x.id)}" aria-pressed="${x.pedir==='si'||auto}" ${dis}>Sí</button><button data-pd="no" data-id="${esc(x.id)}" aria-pressed="${x.pedir==='no'}" ${dis}>No</button></span></div>
-   ${auto?'<small class="who">Por debajo del mínimo</small>':''}</div>`}).join('')}</div>`:`<div class="empty"><p style="margin:0">${soloPedir?'No hay nada que pedir en '+esc(prov)+'.':'No hay nada apuntado para '+esc(prov)+'.'}</p></div>`);
-  $('#cnote').textContent='Apunta el stock mínimo y lo que hay. Si hay menos del mínimo, se marca «Pedir: Sí» solo. La casilla de la izquierda es para marcarlo como comprado. Con la × se elimina un producto (pide confirmar dos veces).';
+   <div class="row2"><label>Stock actual<input inputmode="decimal" data-cf="hay" data-id="${esc(x.id)}" value="${esc(x.hay??'')}" ${dis}></label>
+   <span class="pedir"><button data-pd="si" data-id="${esc(x.id)}" aria-pressed="${n}" ${dis}>${n?'✓ Pedir':'Pedir'}</button></span></div></div>`}).join('')}</div>`:`<div class="empty"><p style="margin:0">${soloPedir?'No hay nada que pedir en '+esc(prov)+'.':'No hay nada apuntado para '+esc(prov)+'.'}</p></div>`);
+  $('#cnote').textContent='Apunta el stock actual y pulsa «Pedir» en lo que haya que comprar (otra vez para quitarlo). La casilla de la izquierda es para marcarlo como comprado. Con la × se elimina un producto (pide confirmar dos veces).';
   $('#cform').querySelectorAll('input,button').forEach(x=>x.disabled=ro);
 }
 async function setCQuiet(id,patch){
@@ -881,7 +880,7 @@ $('#clist').addEventListener('focusout',()=>setTimeout(()=>{if(cPending)renderC(
 $('#clist').addEventListener('click',e=>{const cd=e.target.closest('[data-cd]');if(cd){delSt={id:cd.dataset.cd,step:1};renderC();return}
   const dk=e.target.closest('[data-dk]');if(dk){const k=dk.dataset.dk;if(k==='1'){delSt.step=2;renderC()}else if(k==='2'){const id=delSt.id;delSt={id:null,step:0};delC(id)}else{delSt={id:null,step:0};renderC()}return}
   const sp=e.target.closest('[data-sp]');if(sp){soloPedir=sp.dataset.sp==='1';renderC();return}
-  const pd=e.target.closest('[data-pd]');if(pd){const x=items().find(x=>x.id===pd.dataset.id);const v=pd.dataset.pd;setC(pd.dataset.id,{pedir:x&&x.pedir===v?'':v})}});
+  const pd=e.target.closest('[data-pd]');if(pd){const x=items().find(x=>x.id===pd.dataset.id);setC(pd.dataset.id,{pedir:x&&x.pedir==='si'?'no':'si'})}});
 async function delC(id){if(mode==='db'){delete shared.compra[id];renderC();try{await DB.collection('compra').doc(id).delete()}catch(e){refused(e)}}else{localC=localC.filter(x=>x.id!==id);saveC();renderC()}}
 $('#cform').addEventListener('submit',e=>{e.preventDefault();const t=$('#ct').value.trim(),q=$('#cq').value.trim();if(!t)return;
   const it={p:prov,t,q,done:false,by:ME||'',at:Date.now()};
