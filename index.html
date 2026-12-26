@@ -455,7 +455,7 @@ const toggle=(attr,on,map)=>{$$(`[data-${attr}]`).forEach(b=>b.setAttribute('ari
 
 /* Biblia */
 $$('[data-b]').forEach(b=>b.addEventListener('click',()=>toggle('b',b.dataset.b,{cocina:'#b-cocina',sala:'#b-sala'})));
-const BC=['Todo','La casa','Protocolos','Salsas','Bases','Croquetas','Fichas de plato','Neveras'];
+const BC=['Todo','Menú','La casa','Protocolos','Salsas','Bases','Croquetas','Fichas de plato','Neveras'];
 let bc='Todo';
 $('#bcats').innerHTML=BC.map(c=>`<button data-bc="${c}" aria-pressed="${c===bc}">${c}</button>`).join('');
 $('#bcats').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;bc=b.dataset.bc;$$('[data-bc]').forEach(x=>x.setAttribute('aria-pressed',x===b));renderB()});
@@ -484,9 +484,34 @@ const fichaHTML=f=>{const o=fxOf(f),ph=fPhotos(f),k=fkey(f),ed=editF===k,desc=o.
  <p class="meta"><span class="k">Gramajes y elaboración:</span> ${/Croquetas/.test(f.n)?'ver Croquetas':/Bikini/.test(f.n)?'ver Bases · Bikini':P}</p>
  ${algChips(f)}
  ${!ed&&!ro?`<button class="btn" data-fedit="${k}" style="margin-top:10px">Editar fotos y descripción</button>`:''}</div></details>`};
+/* Menú del día: estructura fija y platos editables por el equipo (se guardan en Google) */
+const MENU0={mes:'Enero 2027',precio:'14,90 € de lunes a jueves · 19,90 € viernes, sábado y domingo · Sin postre',
+ bienvenida:['Pan sin gluten','Pan con gluten','Tomate','All i olí'],
+ primeros:[['Ensalada',''],['Fritura','Bastones de calabacín fritos con mayonesa de chipotle'],['Crema','Crema de coliflor con ajo confitado']],
+ segundos:[['Arroz','Arroz meloso de setas y rabo de toro'],['Carne','Chuleta de cerdo con puré de patata y salsa de pimienta verde'],['Pescado','Alubias blancas con calamarcitos, aceite, ajo y perejil'],['Pasta','Espaguetis sin gluten con gorgonzola, nueces y pera confitada']]};
+let editMenu=false;
+function menuCur(){let o={};try{o=(mode==='db'?shared.fx:localFx)['menu-dia']||{}}catch(e){}return Object.assign(JSON.parse(JSON.stringify(MENU0)),o.menu||{})}
+function menuHTML(){
+  const M=menuCur(),row=(t,v)=>`<li><b>${esc(t)}</b>${v?' · '+esc(v):' · '+P}</li>`;
+  if(editMenu){
+    const inp=(n,v,ph)=>`<input data-mf="${n}" value="${esc(v)}" placeholder="${esc(ph||'')}" style="width:100%;box-sizing:border-box;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:16px Inter,sans-serif;margin:4px 0 10px">`;
+    return `<p class="sec">Menú del día</p><div class="card"><div class="bd"><div class="fedit">
+    <label class="meta">Mes${inp('mes',M.mes)}</label><label class="meta">Precio${inp('precio',M.precio)}</label>
+    <h3 style="font-size:18px;margin:6px 0 4px">Primeros</h3>${M.primeros.map((x,i)=>`<label class="meta">${esc(x[0])}${inp('p'+i,x[1],'Plato de '+x[0].toLowerCase())}</label>`).join('')}
+    <h3 style="font-size:18px;margin:6px 0 4px">Segundos</h3>${M.segundos.map((x,i)=>`<label class="meta">${esc(x[0])}${inp('s'+i,x[1],'Plato de '+x[0].toLowerCase())}</label>`).join('')}
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn danger" data-msave>Guardar menú</button><button class="btn" data-mcancel>Cerrar</button></div></div></div></div>`;
+  }
+  return `<p class="sec">Menú del día</p><div class="card"><div class="hd"><h3>${esc(M.mes)}</h3></div><div class="bd">
+  <p class="meta" style="margin:0 0 10px">${esc(M.precio)}</p>
+  <h3 style="font-size:20px;margin:4px 0 6px">Bienvenida</h3><ul class="ing">${M.bienvenida.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+  <h3 style="font-size:20px;margin:14px 0 6px">Primeros</h3><ol class="steps">${M.primeros.map(x=>row(x[0],x[1])).join('')}</ol>
+  <h3 style="font-size:20px;margin:14px 0 6px">Segundos</h3><ol class="steps">${M.segundos.map(x=>row(x[0],x[1])).join('')}</ol>
+  ${ro?'':'<button class="btn" data-medit style="margin-top:10px">Cambiar platos del menú</button>'}</div></div>`;
+}
 function renderB(){
   const q=$('#q').value.trim().toLowerCase(),m=t=>!q||t.toLowerCase().includes(q);
   let h='';
+  if((bc==='Todo'||bc==='Menú')&&!q)h+=menuHTML();
   if((bc==='Todo'||bc==='La casa')&&!q){
     h+=`<p class="sec">La casa</p><div class="card"><div class="bd">${FILO.map(p=>`<p>${esc(p)}</p>`).join('')}
     <h3 style="font-size:20px;margin:14px 0 6px">Reglas de la casa</h3><ol class="steps">${REGLAS.map(r=>`<li>${esc(r)}</li>`).join('')}</ol><p class="meta">— Lex, Chef</p></div></div>
@@ -503,7 +528,9 @@ function renderB(){
     let last='';for(const f of l){if(f.c!==last){h+=`<p class="sec">Fichas · ${f.c}</p>`;last=f.c}h+=fichaHTML(f)}
   }
   if((bc==='Todo'||bc==='Neveras')&&!q)h+=`<p class="sec">Neveras y partidas</p><div class="card"><div class="bd"><a href="img/mapa-neveras.jpg" target="_blank" rel="noopener" style="display:block;overflow-x:auto;margin:0 0 12px"><img src="img/mapa-neveras.jpg" alt="Mapa de neveras: nevera central, nevera de Mahou y partida de caliente y frituras" style="width:100%;min-width:560px;display:block;border:1px solid var(--line);border-radius:6px"></a><p class="meta" style="margin:0 0 10px">Desliza para ver el mapa entero.</p><table class="stack"><thead><tr><th>Dónde</th><th>Qué va</th></tr></thead><tbody>${NEVERAS.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td></tr>`).join('')}</tbody></table></div></div>`;
+  const keepOpen=new Set([...document.querySelectorAll('#bcont details[open] summary h3')].map(x=>x.textContent)),sy=scrollY;
   $('#bcont').innerHTML=h||'<p class="meta">Nada coincide con esa búsqueda.</p>';
+  document.querySelectorAll('#bcont details').forEach(d=>{const t=d.querySelector('summary h3');if(t&&keepOpen.has(t.textContent))d.open=true});if(keepOpen.size)scrollTo(0,sy);
 }
 $('#q').addEventListener('input',renderB);
 let localFx={};try{localFx=JSON.parse(localStorage.getItem('mx-fx')||'{}')}catch(e){}
@@ -516,6 +543,10 @@ $('#bcont').addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.datas
 $('#bcont').addEventListener('click',e=>{
   const ed=e.target.closest('[data-fedit]');if(ed){fDraft=null;editF=ed.dataset.fedit;openF.add(editF);renderB();return}
   if(e.target.closest('[data-fcancel]')){editF=null;fDraft=null;renderB();return}
+  if(e.target.closest('[data-medit]')){editMenu=true;renderB();return}
+  if(e.target.closest('[data-mcancel]')){editMenu=false;renderB();return}
+  if(e.target.closest('[data-msave]')){const M=menuCur(),v=n=>($('#bcont [data-mf="'+n+'"]')||{}).value;M.mes=(v('mes')||'').trim()||M.mes;M.precio=(v('precio')||'').trim();
+    M.primeros.forEach((x,i)=>x[1]=(v('p'+i)||'').trim());M.segundos.forEach((x,i)=>x[1]=(v('s'+i)||'').trim());editMenu=false;fxSave('menu-dia',{menu:M,by:ME||'',at:Date.now()});return}
   const sv=e.target.closest('[data-fsave]');if(sv){const k=sv.dataset.fsave,t=$('#bcont [data-fdesc]').value.trim(),c=fxCur(k);editF=null;fDraft=null;fxSave(k,{...c,d:t,by:ME||'',at:Date.now()});return}
   const rs=e.target.closest('[data-freset]');if(rs){const k=rs.dataset.freset,c=fxCur(k);fxSave(k,{...c,d:null,by:ME||'',at:Date.now()});return}
   const dl=e.target.closest('[data-fdel]');if(dl&&editF){if(!confirm('¿Quitar esta foto de la ficha?'))return;const c=fxCur(editF),v=dl.dataset.fdel;
@@ -665,8 +696,9 @@ ASSETS={upload:async blob=>{const b64=await new Promise((ok,ko)=>{const fr=new F
   DB.collection('st').onSnapshot(onSnap('st'));
   DB.collection('inv').onSnapshot(onSnap('inv'));
   DB.collection('compra').onSnapshot(onSnap('compra'));
-  DB.collection('kx').onSnapshot(s=>{onSnap('kx')(s);renderK()});
-  DB.collection('fx').onSnapshot(s=>{onSnap('fx')(s);const ae=document.activeElement;if(!(ae&&ae.matches&&ae.matches('[data-fdesc]')))renderB()});
+  let lastKx='',lastFx='';
+  DB.collection('kx').onSnapshot(s=>{onSnap('kx')(s);const j=JSON.stringify(shared.kx);if(j!==lastKx){lastKx=j;renderK()}});
+  DB.collection('fx').onSnapshot(s=>{onSnap('fx')(s);const j=JSON.stringify(shared.fx);if(j===lastFx)return;lastFx=j;const ae=document.activeElement;if(!editMenu&&!(ae&&ae.matches&&ae.matches('[data-fdesc],[data-mf]')))renderB()});
   poll();pollT=setInterval(()=>{if(!document.hidden)poll()},5000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()});
   setTimeout(()=>askName(),1500);
