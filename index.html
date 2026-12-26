@@ -96,6 +96,7 @@ td.n{text-align:right;white-space:nowrap}
 .del{background:none;border:0;color:var(--mute);font:600 22px Inter,sans-serif;min-width:44px;min-height:44px;cursor:pointer}
 .coc{display:grid;grid-template-columns:92px minmax(0,1fr);gap:14px;align-items:center;padding:12px 0;border-bottom:1px dotted var(--line)}.coc:last-child{border:0}.coc img{width:92px;height:120px;object-fit:cover;border-radius:6px}.coc h4{margin:0 0 4px;font:600 19px "Playfair Display",Georgia,serif}.coc p{margin:0}
 #clist .it{display:block;padding:10px 12px}#clist .row1{display:flex;align-items:center;gap:10px}
+.sxadd input{min-height:48px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:17px Inter,sans-serif;width:100%;box-sizing:border-box}
 #clist .row2{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:6px 0 2px 36px;font-size:15px;color:var(--mute)}
 #clist .row2 label{display:flex;align-items:center;gap:6px;min-height:0;flex:none}#clist .row2 input{width:58px;font:17px Inter,sans-serif;min-height:40px;padding:0 8px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);text-align:right}
 #clist .pedir{display:flex;align-items:center;gap:6px}#clist .pedir button{font:600 15px Inter,sans-serif;min-height:44px;min-width:104px;padding:0 16px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
@@ -291,11 +292,15 @@ nav.tabs button[aria-current=page]{color:#fff;box-shadow:inset 0 3px 0 #ff7a5c}
     <button data-pm="cocina" aria-pressed="true">Cocina</button>
     <button data-pm="sala" aria-pressed="false">Sala</button>
     <button data-pm="limpieza" aria-pressed="false">Limpieza</button>
+    <button data-pm="congelado" aria-pressed="false">Congelado</button>
+    <button data-pm="fuera" aria-pressed="false">Fuera de carta</button>
   </div>
   <p class="lead">Apunta en «Hay» lo que queda. En rojo, lo que está por debajo del mínimo: hay que pedirlo.</p>
   <div id="pm-cocina"></div>
   <div id="pm-sala" hidden><div id="bebstock"></div></div>
   <div id="pm-limpieza" hidden></div>
+  <div id="pm-congelado" hidden></div>
+  <div id="pm-fuera" hidden></div>
 </section>
 
 <section class="view" id="v-compra">
@@ -676,7 +681,7 @@ $('#kcont').addEventListener('submit',e=>{const f=e.target.closest('form.kadd');
   kxSet('a'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),{l:kc,g,t,by:ME||'',at:Date.now()})});
 let profReq=0;
 async function applyK(){
-  applyInv();applyMenuStock();if(cReady)renderC();
+  applyInv();try{renderSx()}catch(e){}applyMenuStock();if(cReady)renderC();
   $$('#kcont input[data-id]').forEach(i=>{i.checked=isDone(i.dataset.id);i.disabled=ro});
   $$('#pm-cocina input[data-st]').forEach(i=>{if(document.activeElement!==i)i.value=stockOf(i.dataset.st);i.disabled=ro;i.classList.toggle('low',i.value!==''&&+i.value<+i.dataset.min)});
   $('#reset').disabled=ro;
@@ -837,7 +842,39 @@ function limpLow(){$$('#pm-limpieza input[data-lhay]').forEach(h=>{const m=$(`#p
 $('#pm-limpieza').addEventListener('input',limpLow);
 $('#pm-limpieza').addEventListener('change',e=>{const t=e.target;if(!t.dataset.inv)return;const v=t.value.trim();
   if(mode==='db')put('inv',t.dataset.inv,{v,by:ME||'',at:Date.now()});else{localInv[t.dataset.inv]=v;try{localStorage.setItem('mx-inv',JSON.stringify(localInv))}catch(e){}applyInv()}});
-$$('[data-pm]').forEach(b=>b.addEventListener('click',()=>{$$('[data-pm]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#pm-cocina').hidden=b.dataset.pm!=='cocina';$('#pm-sala').hidden=b.dataset.pm!=='sala';$('#pm-limpieza').hidden=b.dataset.pm!=='limpieza'}));
+/* Stock libre: congelado y fuera de carta / sobrantes (lista que añade el equipo) */
+const SX={congelado:{t:'Congelado',ph:'Producto congelado (p. ej. rabo de toro en raciones)',nota:'Raciones, fecha o dónde está',lead:'Todo lo que hay en el congelador. Apunta cuánto hay y, si quieres, la fecha o dónde está.'},
+  fuera:{t:'Fuera de carta y sobrantes',ph:'Plato o sobrante (p. ej. cachopo del menú)',nota:'Fecha de elaboración, raciones…',lead:'Sobrantes del menú y elaboraciones para sacar como fuera de carta. Apunta la fecha para gastarlo a tiempo.'}};
+let localSx={};try{localSx=JSON.parse(localStorage.getItem('mx-sx')||'{}')}catch(e){}
+const sxAll=()=>mode==='db'?Object.fromEntries(Object.entries(shared.st).filter(([k])=>k.startsWith('sx-'))):localSx;
+let lastSx=null,sxDel=null;
+function renderSx(force){
+  const all=sxAll(),j=JSON.stringify(all)+'|'+sxDel+'|'+ro;
+  if(!force&&j===lastSx)return;
+  const ae=document.activeElement;if(!force&&ae&&ae.closest&&ae.closest('#pm-congelado,#pm-fuera')&&ae.tagName==='INPUT')return;
+  lastSx=j;const dis=ro?'disabled':'';
+  for(const seg of Object.keys(SX)){const c=SX[seg],l=Object.entries(all).filter(([k,x])=>x&&x.seg===seg&&x.t).sort((a,b)=>String(a[1].t).localeCompare(b[1].t,'es'));
+    $('#pm-'+seg).innerHTML=`<p class="lead">${c.lead}</p><form class="card sxadd" data-sxadd="${seg}" style="padding:12px;display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:8px"><input name="t" placeholder="${esc(c.ph)}" aria-label="Producto" ${dis} required><input name="v" inputmode="numeric" placeholder="Cant." aria-label="Cantidad" ${dis}><input name="nota" placeholder="${esc(c.nota)}" aria-label="Nota" ${dis} style="grid-column:1/-1"><button class="btn danger" ${dis} style="grid-column:1/-1">Añadir a ${esc(c.t.toLowerCase())}</button></form>
+    <div class="card">${l.length?l.map(([id,x])=>`<div class="sxit" style="padding:12px 14px;border-top:1px solid var(--line)"><div style="display:flex;align-items:center;gap:8px"><b style="flex:1">${esc(x.t)}</b>
+      <button class="btn" data-sxstep="${id}" data-d="-1" aria-label="Uno menos de ${esc(x.t)}" ${dis} style="min-width:42px;min-height:42px;padding:0">−</button><input data-sxv="${id}" inputmode="numeric" value="${esc(x.v??'')}" aria-label="Cantidad de ${esc(x.t)}" ${dis} style="width:58px;text-align:center;min-height:42px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:17px Inter,sans-serif"><button class="btn" data-sxstep="${id}" data-d="1" aria-label="Uno más de ${esc(x.t)}" ${dis} style="min-width:42px;min-height:42px;padding:0">+</button>
+      <button class="del" data-sxdel="${id}" aria-label="Quitar ${esc(x.t)}" ${dis}>×</button></div>
+      ${x.nota?`<p class="meta" style="margin:4px 0 0">${esc(x.nota)}</p>`:''}<p class="meta" style="margin:2px 0 0;font-size:12px">${x.by?esc(x.by)+' · ':''}${x.at?new Date(x.at).toLocaleString('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):''}</p>
+      ${sxDel===id?`<div class="confirm" style="margin-top:8px"><span>¿Quitar «${esc(x.t)}»?</span><button class="btn danger" data-sxok="${id}">Quitar</button><button class="btn" data-sxno>Cancelar</button></div>`:''}</div>`).join(''):'<p class="meta" style="padding:14px;margin:0">Todavía no hay nada apuntado.</p>'}</div>`;
+  }
+}
+function sxSet(id,body){if(mode==='db')put('st',id,body);else{localSx[id]=body;try{localStorage.setItem('mx-sx',JSON.stringify(localSx))}catch(e){}}renderSx(true)}
+async function sxRemove(id){if(mode==='db'){delete shared.st[id];renderSx(true);try{await DB.collection('st').doc(id).delete()}catch(e){refused(e)}}else{delete localSx[id];try{localStorage.setItem('mx-sx',JSON.stringify(localSx))}catch(e){}renderSx(true)}}
+['congelado','fuera'].forEach(seg=>{const el=$('#pm-'+seg);
+  el.addEventListener('submit',e=>{e.preventDefault();if(ro)return;const f=e.target,t=f.t.value.trim();if(!t)return;sxSet('sx-'+seg+'-'+Date.now().toString(36),{seg,t,v:f.v.value.trim().replace(/[^\d.,]/g,''),nota:f.nota.value.trim(),by:ME||'',at:Date.now()});});
+  el.addEventListener('click',e=>{const st=e.target.closest('[data-sxstep]');if(st){const id=st.dataset.sxstep,x=sxAll()[id];if(!x)return;sxSet(id,{...x,v:String(Math.max(0,(parseFloat(String(x.v).replace(',','.'))||0)+(+st.dataset.d))),by:ME||'',at:Date.now()});return}
+    const d=e.target.closest('[data-sxdel]');if(d){sxDel=d.dataset.sxdel;renderSx(true);return}
+    const ok=e.target.closest('[data-sxok]');if(ok){sxDel=null;sxRemove(ok.dataset.sxok);return}
+    if(e.target.closest('[data-sxno]')){sxDel=null;renderSx(true)}});
+  el.addEventListener('change',e=>{const i=e.target;if(i.dataset.sxv){const x=sxAll()[i.dataset.sxv];if(x)sxSet(i.dataset.sxv,{...x,v:i.value.trim(),by:ME||'',at:Date.now()})}});
+  el.addEventListener('focusout',()=>setTimeout(()=>renderSx(),0));
+});
+renderSx(true);
+$$('[data-pm]').forEach(b=>b.addEventListener('click',()=>{$$('[data-pm]').forEach(x=>x.setAttribute('aria-pressed',x===b));['cocina','sala','limpieza','congelado','fuera'].forEach(k=>$('#pm-'+k).hidden=b.dataset.pm!==k);$('#v-pedido .lead').hidden=b.dataset.pm==='congelado'||b.dataset.pm==='fuera'}));
 applyK();
 
 /* Compra por proveedor (lista compartida) */
